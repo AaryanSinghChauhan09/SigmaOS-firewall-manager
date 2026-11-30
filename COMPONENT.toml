@@ -1,0 +1,9 @@
+[component]
+name = "firewall-manager"
+description = "Firewall and network policy management"
+version = "0.1.0"
+license = "GPL-3.0-or-later"
+category = "networking"
+provides = ["firewall-rules", "zones", "packet-evaluation"]
+depends = []
+entrypoint = "sigmaos-firewall-manager"
