@@ -259,7 +259,7 @@ impl FirewallManager {
     pub fn list_rules(&self, zone: Option<&str>) -> Vec<&FirewallRule> {
         self.rules
             .values()
-            .filter(|r| zone.map_or(true, |z| r.zone == z))
+            .filter(|r| zone.is_none_or(|z| r.zone == z))
             .collect()
     }
 
