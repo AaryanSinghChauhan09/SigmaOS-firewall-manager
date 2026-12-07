@@ -60,7 +60,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     match args[1].as_str() {
         "add" => {
             if args.len() < 8 {
-                eprintln!("Usage: {} add <id> <action> <direction> <protocol> <dest> <port> <zone>", args[0]);
+                eprintln!(
+                    "Usage: {} add <id> <action> <direction> <protocol> <dest> <port> <zone>",
+                    args[0]
+                );
                 process::exit(1);
             }
             let rule = FirewallRule::new(
@@ -88,7 +91,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "list" => {
             let zone = args.get(2).map(|s| s.as_str());
             for r in mgr.list_rules(zone) {
-                println!("{} [{:?}] {} -> {}:{} {} {}", r.id, r.action, r.source, r.destination, r.dest_port, r.zone, if r.enabled { "enabled" } else { "disabled" });
+                println!(
+                    "{} [{:?}] {} -> {}:{} {} {}",
+                    r.id,
+                    r.action,
+                    r.source,
+                    r.destination,
+                    r.dest_port,
+                    r.zone,
+                    if r.enabled { "enabled" } else { "disabled" }
+                );
             }
         }
         "get" => {
@@ -111,11 +123,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             mgr.set_rule_enabled(&args[2], args[1] == "enable")?;
             mgr.save()?;
-            println!("Rule {}", if args[1] == "enable" { "enabled" } else { "disabled" });
+            println!(
+                "Rule {}",
+                if args[1] == "enable" {
+                    "enabled"
+                } else {
+                    "disabled"
+                }
+            );
         }
         "evaluate" => {
             if args.len() < 7 {
-                eprintln!("Usage: {} evaluate <zone> <dir> <proto> <port> <src>", args[0]);
+                eprintln!(
+                    "Usage: {} evaluate <zone> <dir> <proto> <port> <src>",
+                    args[0]
+                );
                 process::exit(1);
             }
             let action = mgr.evaluate(

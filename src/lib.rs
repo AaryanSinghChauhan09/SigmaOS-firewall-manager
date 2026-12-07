@@ -147,7 +147,11 @@ impl FirewallManager {
         let mut rules = HashMap::new();
         let mut rule_order = Vec::new();
         let mut default_policies = HashMap::new();
-        let mut zones = vec!["public".to_string(), "private".to_string(), "trusted".to_string()];
+        let mut zones = vec![
+            "public".to_string(),
+            "private".to_string(),
+            "trusted".to_string(),
+        ];
         let mut enabled = true;
 
         if state_path.exists() {
@@ -171,7 +175,14 @@ impl FirewallManager {
             }
         }
 
-        Ok(Self { rules, rule_order, default_policies, zones, enabled, state_path })
+        Ok(Self {
+            rules,
+            rule_order,
+            default_policies,
+            zones,
+            enabled,
+            state_path,
+        })
     }
 
     /// Persists state to disk.
@@ -188,7 +199,11 @@ impl FirewallManager {
             fs::create_dir_all(parent)?;
         }
         let p = Persist {
-            rules: self.rule_order.iter().filter_map(|id| self.rules.get(id)).collect(),
+            rules: self
+                .rule_order
+                .iter()
+                .filter_map(|id| self.rules.get(id))
+                .collect(),
             rule_order: &self.rule_order,
             default_policies: &self.default_policies,
             zones: &self.zones,
@@ -201,7 +216,10 @@ impl FirewallManager {
     /// Adds a rule.
     pub fn add_rule(&mut self, rule: FirewallRule) -> Result<(), FirewallError> {
         if self.rules.contains_key(&rule.id) {
-            return Err(FirewallError::InvalidRule(format!("rule {} exists", rule.id)));
+            return Err(FirewallError::InvalidRule(format!(
+                "rule {} exists",
+                rule.id
+            )));
         }
         if !self.zones.contains(&rule.zone) {
             return Err(FirewallError::ZoneNotFound(rule.zone.clone()));
@@ -229,7 +247,10 @@ impl FirewallManager {
 
     /// Enables or disables a rule.
     pub fn set_rule_enabled(&mut self, id: &str, enabled: bool) -> Result<(), FirewallError> {
-        let rule = self.rules.get_mut(id).ok_or_else(|| FirewallError::RuleNotFound(id.to_string()))?;
+        let rule = self
+            .rules
+            .get_mut(id)
+            .ok_or_else(|| FirewallError::RuleNotFound(id.to_string()))?;
         rule.enabled = enabled;
         Ok(())
     }
@@ -244,8 +265,14 @@ impl FirewallManager {
 
     /// Evaluates a packet against rules. Returns first matching action
     /// or the zone's default policy.
-    pub fn evaluate(&self, zone: &str, direction: Direction, protocol: Protocol,
-                    dest_port: &str, source: &str) -> RuleAction {
+    pub fn evaluate(
+        &self,
+        zone: &str,
+        direction: Direction,
+        protocol: Protocol,
+        dest_port: &str,
+        source: &str,
+    ) -> RuleAction {
         for id in &self.rule_order {
             let rule = match self.rules.get(id) {
                 Some(r) => r,
@@ -268,7 +295,10 @@ impl FirewallManager {
             }
             return rule.action;
         }
-        self.default_policies.get(zone).copied().unwrap_or(RuleAction::Deny)
+        self.default_policies
+            .get(zone)
+            .copied()
+            .unwrap_or(RuleAction::Deny)
     }
 
     /// Sets the default policy for a zone.
@@ -295,9 +325,8 @@ impl FirewallManager {
 
     /// Sorts rules by priority (stable).
     fn sort_rules(&mut self) {
-        self.rule_order.sort_by_key(|id| {
-            self.rules.get(id).map(|r| r.priority).unwrap_or(i32::MAX)
-        });
+        self.rule_order
+            .sort_by_key(|id| self.rules.get(id).map(|r| r.priority).unwrap_or(i32::MAX));
     }
 }
 
@@ -330,10 +359,26 @@ mod tests {
 
     #[test]
     fn test_rule_validation() {
-        assert!(FirewallRule::new("".to_string(), RuleAction::Allow, Direction::Inbound,
-            Protocol::Tcp, "*".to_string(), "22".to_string(), "public".to_string()).is_err());
-        assert!(FirewallRule::new("r".to_string(), RuleAction::Allow, Direction::Inbound,
-            Protocol::Tcp, "*".to_string(), "22".to_string(), "".to_string()).is_err());
+        assert!(FirewallRule::new(
+            "".to_string(),
+            RuleAction::Allow,
+            Direction::Inbound,
+            Protocol::Tcp,
+            "*".to_string(),
+            "22".to_string(),
+            "public".to_string()
+        )
+        .is_err());
+        assert!(FirewallRule::new(
+            "r".to_string(),
+            RuleAction::Allow,
+            Direction::Inbound,
+            Protocol::Tcp,
+            "*".to_string(),
+            "22".to_string(),
+            "".to_string()
+        )
+        .is_err());
     }
 
     #[test]
@@ -376,9 +421,15 @@ mod tests {
         mgr.set_default_policy("public", RuleAction::Deny);
 
         // Matching rule → Allow
-        assert_eq!(mgr.evaluate("public", Direction::Inbound, Protocol::Tcp, "22", "1.2.3.4"), RuleAction::Allow);
+        assert_eq!(
+            mgr.evaluate("public", Direction::Inbound, Protocol::Tcp, "22", "1.2.3.4"),
+            RuleAction::Allow
+        );
         // Non-matching port → default Deny
-        assert_eq!(mgr.evaluate("public", Direction::Inbound, Protocol::Tcp, "80", "1.2.3.4"), RuleAction::Deny);
+        assert_eq!(
+            mgr.evaluate("public", Direction::Inbound, Protocol::Tcp, "80", "1.2.3.4"),
+            RuleAction::Deny
+        );
     }
 
     #[test]
@@ -389,7 +440,16 @@ mod tests {
         mgr.add_rule(rule("ssh", RuleAction::Allow)).unwrap();
 
         // Rule is Inbound; outbound should not match
-        assert_eq!(mgr.evaluate("public", Direction::Outbound, Protocol::Tcp, "22", "1.2.3.4"), RuleAction::Deny);
+        assert_eq!(
+            mgr.evaluate(
+                "public",
+                Direction::Outbound,
+                Protocol::Tcp,
+                "22",
+                "1.2.3.4"
+            ),
+            RuleAction::Deny
+        );
     }
 
     #[test]
@@ -400,7 +460,10 @@ mod tests {
         mgr.add_rule(rule("r1", RuleAction::Allow)).unwrap();
         mgr.set_rule_enabled("r1", false).unwrap();
 
-        assert_eq!(mgr.evaluate("public", Direction::Inbound, Protocol::Tcp, "22", "*"), RuleAction::Deny);
+        assert_eq!(
+            mgr.evaluate("public", Direction::Inbound, Protocol::Tcp, "22", "*"),
+            RuleAction::Deny
+        );
         assert_eq!(mgr.enabled_rule_count(), 0);
     }
 
@@ -419,7 +482,10 @@ mod tests {
         mgr.add_rule(high).unwrap();
 
         // High priority evaluated first
-        assert_eq!(mgr.evaluate("public", Direction::Inbound, Protocol::Tcp, "22", "*"), RuleAction::Allow);
+        assert_eq!(
+            mgr.evaluate("public", Direction::Inbound, Protocol::Tcp, "22", "*"),
+            RuleAction::Allow
+        );
         assert_eq!(mgr.rule_order[0], "high");
     }
 
@@ -449,7 +515,10 @@ mod tests {
 
         let loaded = FirewallManager::new(path).unwrap();
         assert_eq!(loaded.rules.len(), 1);
-        assert_eq!(loaded.default_policies.get("public"), Some(&RuleAction::Allow));
+        assert_eq!(
+            loaded.default_policies.get("public"),
+            Some(&RuleAction::Allow)
+        );
     }
 
     #[test]
