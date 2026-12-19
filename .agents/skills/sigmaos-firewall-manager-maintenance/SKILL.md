@@ -1,6 +1,6 @@
 ---
 name: sigmaos-firewall-manager-maintenance
-description: Maintain SigmaOS-firewall-manager (system): Firewall and network policy management
+description: "Maintain SigmaOS-firewall-manager (system): Firewall and network policy management"
 ---
 
 # SigmaOS-firewall-manager Maintenance & Parity Skill
