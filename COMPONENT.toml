@@ -7,3 +7,6 @@ category = "networking"
 provides = ["firewall-rules", "zones", "packet-evaluation"]
 depends = []
 entrypoint = "sigmaos-firewall-manager"
+
+[maturity]
+status = "implemented"
