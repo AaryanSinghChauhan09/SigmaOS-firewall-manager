@@ -3,7 +3,7 @@ name = "sigmaos_firewall_manager"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS component: firewall and network policy management"
+description = "Firewall and network policy management"
 
 [lib]
 name = "sigmaos_firewall_manager"
