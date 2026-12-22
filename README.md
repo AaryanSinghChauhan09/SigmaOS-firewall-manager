@@ -30,6 +30,6 @@ sigmaos-firewall-manager path
 
 ## See Also
 
-- [SigmaOS-network-config](https://github.com/AaryanSinghChauhan09/SigmaOS-network-config)
-- [SigmaOS-web-proxy](https://github.com/AaryanSinghChauhan09/SigmaOS-web-proxy)
-- [SigmaOS-seccomp](https://github.com/AaryanSinghChauhan09/SigmaOS-seccomp)
+- [SigmaOS-network-config](https://github.com/AaryanSinghChauhan09/SigmaOS-network-config) — SigmaOS network configuration for hosts, DNS, and network interfaces
+- [SigmaOS-web-proxy](https://github.com/AaryanSinghChauhan09/SigmaOS-web-proxy) — SigmaOS web proxy manager
+- [SigmaOS-seccomp](https://github.com/AaryanSinghChauhan09/SigmaOS-seccomp) — Seccomp syscall filter profile management
