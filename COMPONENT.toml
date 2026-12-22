@@ -8,5 +8,9 @@ provides = ["firewall-rules", "zones", "packet-evaluation"]
 depends = []
 entrypoint = "sigmaos-firewall-manager"
 
+[contract]
+provides = []
+depends_on = ["SigmaOS-system"]
+
 [maturity]
 status = "implemented"

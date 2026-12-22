@@ -8,7 +8,7 @@ SigmaOS-firewall-manager is a SigmaOS component. **Category:** networking
 
 **Provides:** (none declared)
 
-**Depends on:** (none)
+**Depends on:** `SigmaOS-system`
 
 **License:** GPL-3.0-or-later · **Maturity:** Implemented
 
