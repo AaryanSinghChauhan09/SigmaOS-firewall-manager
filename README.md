@@ -45,3 +45,7 @@ cargo test
 - [SigmaOS-network-config](https://github.com/AaryanSinghChauhan09/SigmaOS-network-config) — SigmaOS network configuration for hosts, DNS, and network interfaces
 - [SigmaOS-web-proxy](https://github.com/AaryanSinghChauhan09/SigmaOS-web-proxy) — SigmaOS web proxy manager
 - [SigmaOS-seccomp](https://github.com/AaryanSinghChauhan09/SigmaOS-seccomp) — Seccomp syscall filter profile management
+
+## Depends on
+
+- [SigmaOS-system](https://github.com/AaryanSinghChauhan09/SigmaOS-system) — Base system orchestration, process supervision, and resource management
