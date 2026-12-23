@@ -2,6 +2,7 @@
 name = "SigmaOS-firewall-manager"
 description = "Firewall and network policy management"
 version = "0.1.0"
+language = "rust"
 license = "GPL-3.0-or-later"
 category = "networking"
 provides = ["firewall-rules", "zones", "packet-evaluation"]
@@ -14,3 +15,4 @@ depends_on = ["SigmaOS-system"]
 
 [maturity]
 status = "Implemented"
+test_evidence = "component-ci workflow runs fmt/clippy/build/test"
